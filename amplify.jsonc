@@ -1,0 +1,8 @@
+{
+  "name": "hirepreparation-team",
+  "deploy": {
+    "install": "npm ci && npm --prefix server install --omit=dev",
+    "build": "rm -rf dist && mkdir -p dist && cp -r index.html team.html docs.html frontend css js assets images data docs dist/ && npx --yes @aws-amplifygen3/adapter-nodejs build --entrypoint server/server.js --route /api --static-dir dist",
+    "output_directory": ".amplify"
+  }
+}

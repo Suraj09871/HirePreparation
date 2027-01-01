@@ -20,7 +20,7 @@ function getApiBaseUrl() {
     if (host === 'localhost' || host === '127.0.0.1') {
         return window.location.port === '5000' ? '/api' : 'http://localhost:5000/api';
     }
-    // 4. Production hosting (Netlify proxy or relative path)
+    // 4. Production hosting (Amplify /api backend or Netlify proxy)
     return '/api';
 }
 

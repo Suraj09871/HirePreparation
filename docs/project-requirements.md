@@ -6,12 +6,10 @@
 **Description:** Intelligent Job Matching & Interview Preparation Platform
 
 **Team:**
-- Suraj Kumar (Lead)
-- Prabhat Kumar
-- Ankit Kumar
-- Om Prakash Tiwari
-- Ravi Kumar
-- Shalini Kumari
+- Suraj Kumar
+- Sunny Kumar  
+- Shikha Churasia
+- Reenu Yadav
 
 ## User Roles
 

@@ -1,0 +1,12 @@
+# Exclude secrets, local-only scripts, and build artifacts from Amplify upload
+scripts/
+scratch/
+node_modules/
+server/node_modules/
+.env
+.env.*
+server/.env
+server/.env.*
+*.log
+.amplify/
+dist/

@@ -125,6 +125,33 @@ router.post('/register', [
     }
 });
 
+// Per-account brute-force lockout (locks an email for 15 mins after 5 failed login attempts)
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
+const failedLoginMap = new Map();
+
+function getLockoutStatus(key) {
+    const entry = failedLoginMap.get(key);
+    if (!entry) return { locked: false };
+    if (entry.lockUntil && Date.now() < entry.lockUntil) {
+        const minsLeft = Math.ceil((entry.lockUntil - Date.now()) / 60000);
+        return { locked: true, minsLeft };
+    }
+    if (entry.lockUntil && Date.now() >= entry.lockUntil) {
+        failedLoginMap.delete(key);
+    }
+    return { locked: false };
+}
+
+function recordFailedAttempt(key) {
+    const entry = failedLoginMap.get(key) || { count: 0, lockUntil: null };
+    entry.count += 1;
+    if (entry.count >= MAX_FAILED_ATTEMPTS) {
+        entry.lockUntil = Date.now() + LOCKOUT_DURATION_MS;
+    }
+    failedLoginMap.set(key, entry);
+}
+
 // POST /api/auth/login
 router.post('/login', [
     body('email').trim().isEmail().withMessage('Valid email is required').normalizeEmail(),
@@ -137,18 +164,35 @@ router.post('/login', [
         }
 
         const { email, password } = req.body;
+        if (typeof email !== 'string' || typeof password !== 'string') {
+            return res.status(400).json({ success: false, message: 'Invalid email or password format.' });
+        }
+
+        const lockKey = email.toLowerCase();
+        const lockStatus = getLockoutStatus(lockKey);
+        if (lockStatus.locked) {
+            return res.status(429).json({
+                success: false,
+                message: `Too many failed login attempts. Try again in ${lockStatus.minsLeft} minute(s).`
+            });
+        }
 
         // Find user
         const user = await User.findOne({ email });
         if (!user) {
+            recordFailedAttempt(lockKey);
             return res.status(401).json({ success: false, message: 'Invalid email or password.' });
         }
 
         // Check password
         const isMatch = await user.comparePassword(password);
         if (!isMatch) {
+            recordFailedAttempt(lockKey);
             return res.status(401).json({ success: false, message: 'Invalid email or password.' });
         }
+
+        // Reset failed attempt counter on successful login
+        failedLoginMap.delete(lockKey);
 
         // Update last login
         user.lastLogin = Date.now();

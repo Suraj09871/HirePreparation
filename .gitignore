@@ -27,3 +27,7 @@ yarn-error.log*
 # Uploads
 server/uploads/*
 !server/uploads/.gitkeep
+
+# Amplify Gen 3 & Build Output
+/.amplify/
+dist/
